@@ -1,0 +1,37 @@
+# Environment variables & API keys (never commit secrets)
+.env
+.env.*
+.env.txt
+!.env.example
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Generated RAG embedding cache (rebuilt automatically by rag.py)
+rag_embeddings_cache.npz
+*.npz
+
+# Logs & temp files
+*.log
+tmp/
+temp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Node / packaging artifacts
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+*.pem

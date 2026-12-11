@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Lore</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" id="brand-dot"></span>
+        <h1>Foundry Lore</h1>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill" id="status-pill">Checking...</span>
+        <button id="expand-btn" class="btn-icon" type="button" title="Open in full browser tab">⤢</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="record" type="button">Record</button>
+      <button class="tab-btn" data-tab="histories" type="button">Histories</button>
+      <button class="tab-btn" data-tab="settings" type="button">Settings</button>
+    </nav>
+
+    <!-- TAB 1: RECORD -->
+    <main class="tab-panel active" id="panel-record">
+      <section class="card">
+        <div class="card-row">
+          <div>
+            <div class="card-title" id="status-title">Checking tab...</div>
+            <div class="card-subtitle" id="status-subtitle"></div>
+          </div>
+        </div>
+        <dl class="meta-grid hidden" id="meta-grid">
+          <dt>World</dt><dd id="meta-world">-</dd>
+          <dt>Scene</dt><dd id="meta-scene">-</dd>
+          <dt>System</dt><dd id="meta-system">-</dd>
+          <dt>User</dt><dd id="meta-user">-</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Active History</div>
+        <div class="row-gap">
+          <select id="record-history-select" class="input"></select>
+          <button id="quick-new-history-btn" class="btn-secondary" type="button">+ New</button>
+        </div>
+        <div class="row-gap hidden" id="quick-history-row" style="margin-top: 8px;">
+          <input id="quick-history-input" class="input" type="text" placeholder="History name (e.g. Session 4)" />
+          <button id="quick-history-save" class="btn-primary" type="button">Add</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-row" style="margin-bottom: 8px;">
+          <div>
+            <div class="section-label" style="margin-bottom: 2px;">Narrator / Important Character</div>
+            <div class="card-subtitle" id="narrator-hint">Defaults to first player joined after recording starts</div>
+          </div>
+        </div>
+        <div class="row-gap">
+          <select id="important-char-select" class="input">
+            <option value="">Default (First Joined Player)</option>
+          </select>
+          <button id="use-selected-token-btn" class="btn-secondary" type="button" title="Use currently selected token on Foundry map">Selected</button>
+          <button id="clear-important-btn" class="btn-ghost" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="card record-box">
+        <div class="record-top">
+          <button id="record-toggle-btn" class="btn-record" type="button">Start Record</button>
+          <div class="record-timer" id="record-timer">00:00</div>
+        </div>
+        <div class="record-stats hidden" id="record-stats">
+          <span class="stat-chip">Chat: <strong id="stat-chat">0</strong></span>
+          <span class="stat-chip">Combat: <strong id="stat-combat">0</strong></span>
+          <span class="stat-chip">Interactions: <strong id="stat-interactions">0</strong></span>
+          <span class="stat-chip">Homebrew: <strong id="stat-homebrew">0</strong></span>
+          <span class="stat-chip">Scenes: <strong id="stat-scenes">0</strong></span>
+        </div>
+        <div class="row-gap hidden" id="recording-extra-actions" style="margin-top: 8px;">
+          <button id="snap-scene-btn" class="btn-secondary" type="button" style="width: 100%;">Capture Fog-Locked Scene View Now</button>
+        </div>
+        <div class="feedback-msg hidden" id="record-feedback"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Live Recording Feed</div>
+        <ul class="mini-feed" id="live-feed">
+          <li class="muted-empty">Start recording on an active Foundry game to capture chat, combat, and homebrew events.</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- TAB 2: HISTORIES -->
+    <main class="tab-panel" id="panel-histories">
+      <section class="card">
+        <div class="section-label">Manage Histories</div>
+        <div class="row-gap">
+          <select id="history-manage-select" class="input"></select>
+          <button id="delete-history-btn" class="btn-danger" type="button">Delete</button>
+        </div>
+        <div class="row-gap" style="margin-top: 8px;">
+          <input id="new-history-input" class="input" type="text" placeholder="Create new history..." />
+          <button id="create-history-btn" class="btn-primary" type="button">Create</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Recorded Sessions</div>
+        <div id="sessions-list" class="sessions-list">
+          <div class="muted-empty">No sessions recorded in this history yet.</div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="session-detail-card">
+        <div class="card-row" style="margin-bottom: 8px;">
+          <div>
+            <div class="card-title" id="detail-title">Session</div>
+            <div class="card-subtitle" id="detail-meta"></div>
+          </div>
+          <div class="row-gap">
+            <button id="generate-lore-btn" class="btn-primary" type="button">Generate Tale & Image</button>
+            <button id="cancel-lore-btn" class="btn-danger hidden" type="button">Cancel</button>
+          </div>
+        </div>
+        <div class="row-gap" style="margin-bottom: 8px;">
+          <button id="download-pdf-btn" class="btn-secondary" type="button" style="flex: 1;">Download PDF</button>
+          <button id="open-reader-btn" class="btn-secondary" type="button" style="flex: 1;">Reader View</button>
+        </div>
+        <div class="progress-box hidden" id="detail-progress-box">
+          <div class="progress-top">
+            <span class="progress-stage" id="detail-progress-stage">Starting...</span>
+            <span class="progress-timer" id="detail-progress-timer">00:00</span>
+          </div>
+        </div>
+        <div class="feedback-msg hidden" id="detail-feedback"></div>
+
+        <div class="detail-block" id="detail-tale-block">
+          <h3>Tale</h3>
+          <div class="tale-text" id="detail-tale">Not generated yet.</div>
+          <div id="detail-ai-image-wrap" class="image-wrap hidden"></div>
+        </div>
+
+        <div class="detail-block">
+          <h3>Key Moments (Importance-Ranked)</h3>
+          <div class="card-subtitle" id="detail-key-moments-note" style="margin-bottom: 6px;"></div>
+          <ul id="detail-key-moments" class="detail-list"></ul>
+        </div>
+
+        <div class="detail-block">
+          <h3>Scene Fog-of-War Snapshots</h3>
+          <div id="detail-scenes" class="scene-gallery"></div>
+        </div>
+
+        <div class="detail-block">
+          <h3>Character Interactions & Combat</h3>
+          <ul id="detail-interactions" class="detail-list"></ul>
+        </div>
+
+        <div class="detail-block">
+          <h3>Chat History (During Recording)</h3>
+          <ul id="detail-chat" class="detail-list"></ul>
+        </div>
+
+        <div class="detail-block">
+          <h3>Homebrew Items Understood</h3>
+          <ul id="detail-homebrew" class="detail-list"></ul>
+        </div>
+
+        <div class="detail-block hidden" id="detail-truth-block">
+          <h3>Matched PHB + Homebrew Truth (RAG)</h3>
+          <div class="tale-text" id="detail-truth"></div>
+        </div>
+
+        <div class="detail-block" style="display: flex; justify-content: flex-end;">
+          <button id="delete-session-btn" class="btn-danger" type="button">Delete Session</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: SETTINGS -->
+    <main class="tab-panel" id="panel-settings">
+      <section class="card">
+        <div class="section-label">Chatbot & Image API</div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Provider</span>
+            <select id="set-provider" class="input">
+              <option value="codex-cli">OpenAI Codex CLI (Local Bridge — AgentRouter / OpenAI)</option>
+              <option value="agy-cli">Agy CLI (Local Background — agy --dangerously-skip-permissions -p)</option>
+              <option value="rag">Local RAG (rag.py — PHB + Homebrew)</option>
+              <option value="claude-cli">Claude Code CLI (Local Bridge — AgentRouter / Anthropic)</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="custom">Custom OpenAI-Compatible</option>
+            </select>
+          </label>
+
+          <label class="field hidden" id="set-custom-url-wrap">
+            <span>Base URL</span>
+            <input id="set-custom-url" class="input" type="text" placeholder="https://api.openai.com/v1" />
+          </label>
+
+          <label class="field">
+            <span>API Key</span>
+            <div class="row-gap">
+              <input id="set-api-key" class="input" type="password" placeholder="sk-... or AIza..." />
+              <button id="toggle-key-btn" class="btn-ghost" type="button">Show</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Text Model</span>
+            <input id="set-text-model" class="input" type="text" placeholder="gpt-4o-mini / gemini-3.8-flash" />
+          </label>
+
+          <label class="field">
+            <span>Image Provider</span>
+            <select id="set-image-provider" class="input">
+              <option value="notegpt">Local NoteGPT (notegpt.py)</option>
+              <option value="same">Same as Text API (OpenAI / Gemini)</option>
+            </select>
+          </label>
+
+          <label class="field hidden" id="set-image-model-wrap">
+            <span>Image Model</span>
+            <input id="set-image-model" class="input" type="text" placeholder="dall-e-3 / imagen-3.0-generate-002" />
+          </label>
+
+          <label class="field">
+            <span>Local Bridge Control (Agy / Codex / Claude CLI / RAG / PDF / NoteGPT)</span>
+            <div class="row-gap">
+              <input id="set-notegpt-url" class="input" type="text" placeholder="http://127.0.0.1:38421" />
+              <button id="toggle-bridge-btn" class="btn-secondary" type="button">Turn On Bridge</button>
+              <button id="check-bridge-btn" class="btn-ghost" type="button">Test</button>
+            </div>
+            <span class="card-subtitle" id="bridge-status">Not checked yet</span>
+          </label>
+
+          <label class="field">
+            <span>Extension ID (one-time setup: run install_native_host.bat)</span>
+            <div class="row-gap">
+              <input id="ext-id-display" class="input" type="text" readonly placeholder="(loading extension id)" />
+              <button id="copy-ext-id-btn" class="btn-ghost" type="button">Copy ID</button>
+            </div>
+          </label>
+
+          <div class="form-grid" id="notegpt-settings-wrap">
+
+            <div class="row-gap">
+              <label class="field" style="flex: 1;">
+                <span>NoteGPT Model (-m)</span>
+                <select id="set-notegpt-model" class="input">
+                  <option value="gpt2">gpt2 (Default Multi-Ref)</option>
+                  <option value="gpt26">gpt26 (GPT Image 2.6)</option>
+                  <option value="gpt25">gpt25 (GPT Image 2.5)</option>
+                  <option value="seedream">seedream (Seedream 5.0 Pro)</option>
+                  <option value="seedream55">seedream55 (Seedream 5.5)</option>
+                  <option value="nanopro">nanopro (Merge Multi-Image)</option>
+                  <option value="nano21">nano21 (Nano Banana 2.1)</option>
+                  <option value="nano2">nano2 (Nano Banana 2)</option>
+                  <option value="nano2lite">nano2lite (Nano Banana 2 Lite)</option>
+                  <option value="edit">edit (Image Inpaint/Edit)</option>
+                </select>
+              </label>
+
+              <label class="field" style="width: 110px;">
+                <span>Aspect (-a)</span>
+                <select id="set-notegpt-aspect" class="input">
+                  <option value="16:9">16:9</option>
+                  <option value="1:1">1:1</option>
+                  <option value="3:4">3:4</option>
+                  <option value="4:3">4:3</option>
+                  <option value="9:16">9:16</option>
+                  <option value="3:2">3:2</option>
+                  <option value="21:9">21:9</option>
+                  <option value="auto">auto</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Prompt Mode</span>
+              <select id="set-notegpt-mode" class="input">
+                <option value="file">Prompt File (.txt — recommended for long prompts)</option>
+                <option value="inline">Inline String (with -pre / -suf)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Prefix (-pre)</span>
+              <input id="set-notegpt-prefix" class="input" type="text" placeholder="e.g. masterpiece, dark fantasy art, " />
+            </label>
+
+            <label class="field">
+              <span>Suffix (-suf)</span>
+              <input id="set-notegpt-suffix" class="input" type="text" placeholder="e.g. , cinematic lighting, 8k" />
+            </label>
+
+            <label class="checkbox-row">
+              <input id="set-notegpt-use-ref" type="checkbox" />
+              <span>Attach captured Fog-of-War scene image(s) as reference (-i)</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="set-notegpt-enhance" type="checkbox" />
+              <span>Enhance prompt via NoteGPT (-enh)</span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Storytelling Tone</span>
+            <select id="set-tone" class="input">
+              <option value="humane-novel">Human & Grounded Novel</option>
+              <option value="gritty-dark">Gritty Dark Fantasy</option>
+              <option value="heroic-chronicle">Heroic Chronicle</option>
+              <option value="short-punchy">Short & Punchy</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Fog Dwell Time (sec on space to count as seen)</span>
+            <input id="set-fog-dwell" class="input" type="number" min="0" max="30" step="0.5" value="2.0" />
+          </label>
+
+          <label class="checkbox-row">
+            <input id="set-use-rag-truth" type="checkbox" />
+            <span>Ground tales with D&amp;D 5e PHB + Homebrew RAG (rag.py)</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input id="set-auto-generate" type="checkbox" />
+            <span>Auto-generate tale & image when recording stops</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input id="set-generate-images" type="checkbox" />
+            <span>Generate AI illustration for each recorded tale</span>
+          </label>
+        </div>
+        <div class="row-gap" style="margin-top: 10px;">
+          <button id="save-settings-btn" class="btn-primary" type="button" style="width: 100%;">Save Settings</button>
+        </div>
+        <div class="feedback-msg hidden" id="settings-feedback"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-row" style="margin-bottom: 6px;">
+          <div class="section-label" style="margin: 0;">Page Access Log</div>
+          <button id="clear-logs-btn" class="btn-ghost" type="button">Clear</button>
+        </div>
+        <ul class="mini-feed" id="access-log-list">
+          <li class="muted-empty">No Foundry access events logged yet.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

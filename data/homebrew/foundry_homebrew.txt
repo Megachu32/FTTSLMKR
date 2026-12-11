@@ -1,0 +1,4 @@
+Homebrew Item: Sunforged Glaive of Ash
+Type: weapon | Rarity: rare | Carrier: Alexindrania Dorothea II
+Mechanics: Dmg: 1d10 slashing + 1d6 radiant | Reach: 10 ft
+Description: Emits bright sunlight in 15 ft and burns undead on a hit.

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Lore — Storybook Reader</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f3efe6;
+      color: #1e293b;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.7;
+      padding: 28px 16px 64px;
+    }
+    .toolbar {
+      max-width: 760px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .toolbar-left {
+      font-size: 13px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+    .sheet {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fffdf8;
+      border: 1px solid #e2ddd2;
+      border-radius: 10px;
+      padding: 44px 48px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: #475569;
+    }
+    .cast {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 18px;
+    }
+    .cover-art {
+      text-align: center;
+      margin: 18px 0 24px;
+    }
+    .cover-art img {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .tale h2 {
+      font-size: 20px;
+      margin: 22px 0 8px;
+      color: #0f172a;
+    }
+    .tale h3 {
+      font-size: 16px;
+      margin: 18px 0 6px;
+      color: #1e293b;
+    }
+    .tale p {
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+    .tale ul {
+      margin: 8px 0 14px 22px;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 20px 0;
+    }
+    .box h3 {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .box ul {
+      margin-left: 18px;
+      font-size: 14px;
+    }
+    .box li {
+      margin-bottom: 5px;
+    }
+    .scene-card {
+      margin: 18px 0;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .scene-card img {
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    .scene-caption {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; border: none; padding: 24px 32px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">Foundry Lore — Reader Edition</div>
+    <div class="toolbar-actions">
+      <button id="download-pdf-btn" class="primary" type="button">Download PDF</button>
+      <button id="print-btn" type="button">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <article class="sheet" id="book-sheet">
+    <div class="header">
+      <h1 id="book-title">Loading Chronicle...</h1>
+      <p class="subtitle" id="book-subtitle"></p>
+    </div>
+    <p class="cast hidden" id="book-cast"></p>
+    <div class="cover-art hidden" id="book-art"></div>
+    <div class="tale" id="book-tale"></div>
+    <div class="box hidden" id="book-moments">
+      <h3>Key Turning Points</h3>
+      <ul id="book-moments-list"></ul>
+    </div>
+    <div class="box hidden" id="book-relics">
+      <h3>Notable Items &amp; Lore</h3>
+      <ul id="book-relics-list"></ul>
+    </div>
+    <div id="book-scenes"></div>
+  </article>
+
+  <script src="shared.js"></script>
+  <script src="storybook.js"></script>
+</body>
+</html>
